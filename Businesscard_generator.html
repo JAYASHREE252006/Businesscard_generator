@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Card Plate — Digital Business Card Generator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500&family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #e9edf4;
+    --paper: #ffffff;
+    --ink: #171d2b;
+    --muted: #6b7688;
+    --line: #d9e0eb;
+    --app-accent: #2f5fff;
+    --app-accent-soft: #e7ecff;
+  }
+
+  *{ box-sizing: border-box; }
+  html, body{ margin:0; padding:0; }
+
+  body{
+    background:
+      radial-gradient(circle at 100% 0%, #dfe6f2 0%, var(--bg) 45%);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    padding: 30px 18px 60px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+  }
+
+  .app{ max-width: 1180px; margin: 0 auto; }
+
+  /* ---------- header ---------- */
+  header.app-header{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+  .brand{
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: clamp(28px, 5vw, 36px);
+    margin:0;
+    letter-spacing: -0.5px;
+  }
+  .brand span{ color: var(--app-accent); }
+  .brand-sub{
+    color: var(--muted);
+    font-size: 13.5px;
+    margin-top: 4px;
+  }
+  .spec-tag{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: var(--muted);
+    border: 1px dashed var(--line);
+    border-radius: 8px;
+    padding: 7px 11px;
+    background: var(--paper);
+  }
+
+  /* ---------- layout ---------- */
+  .studio{
+    display: grid;
+    grid-template-columns: 1fr 1.05fr;
+    gap: 22px;
+    align-items: start;
+  }
+  @media (max-width: 900px){
+    .studio{ grid-template-columns: 1fr; }
+  }
+
+  /* ---------- form panel ---------- */
+  .panel{
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 22px;
+  }
+
+  .section-label{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--app-accent);
+    margin: 0 0 14px;
+    display:flex;
+    align-items:center;
+    gap: 8px;
+  }
+  .section-label::after{
+    content:"";
+    height:1px;
+    flex:1;
+    background: var(--line);
+  }
+  .section-label:not(:first-child){ margin-top: 26px; }
+
+  .field-row{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .field-row.single{ grid-template-columns: 1fr; }
+  @media (max-width: 480px){
+    .field-row{ grid-template-columns: 1fr; }
+  }
+
+  .field label{
+    display:block;
+    font-size: 11.5px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+  .field input{
+    width: 100%;
+    background: #f6f8fb;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    padding: 10px 12px;
+  }
+  .field input::placeholder{ color: #a7b0c0; }
+  .field input:focus{ outline: none; border-color: var(--app-accent); background: #fff; }
+
+  .field.with-icon{ position: relative; }
+  .field.with-icon .icon-prefix{
+    position:absolute;
+    left: 11px;
+    top: 33px;
+    color: var(--muted);
+    font-size: 13px;
+    pointer-events:none;
+  }
+  .field.with-icon input{ padding-left: 30px; }
+
+  /* photo uploader */
+  .photo-uploader{
+    display:flex;
+    align-items:center;
+    gap: 14px;
+  }
+  .photo-preview{
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    background: var(--app-accent-soft);
+    border: 1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+    flex-shrink:0;
+    color: var(--app-accent);
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+  }
+  .photo-preview img{ width:100%; height:100%; object-fit:cover; }
+  .photo-btns{ display:flex; gap: 8px; }
+  .upload-btn, .remove-btn{
+    font-family: 'Inter', sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    border: 1px solid var(--line);
+    background: #f6f8fb;
+    color: var(--ink);
+  }
+  .upload-btn:hover{ border-color: var(--app-accent); color: var(--app-accent); }
+  .remove-btn{ color: #c1443a; background: transparent; }
+  .remove-btn:hover{ border-color: #c1443a; }
+  #photoInput{ display:none; }
+
+  /* template swatches */
+  .template-grid{
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  @media (max-width: 480px){ .template-grid{ grid-template-columns: repeat(2, 1fr); } }
+
+  .tpl-swatch{
+    border: 2px solid var(--line);
+    border-radius: 10px;
+    padding: 8px;
+    cursor: pointer;
+    background: #f6f8fb;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+  }
+  .tpl-swatch:hover{ transform: translateY(-2px); }
+  .tpl-swatch.active{ border-color: var(--app-accent); background: var(--app-accent-soft); }
+  .tpl-thumb{
+    height: 40px;
+    border-radius: 6px;
+    margin-bottom: 6px;
+  }
+  .tpl-thumb.thumb-minimal{ background: #ffffff; border: 1px solid #d9e0eb; }
+  .tpl-thumb.thumb-classic{ background: #f7f2e7; border: 1px solid #e3d9c4; }
+  .tpl-thumb.thumb-bold{ background: #171d2b; }
+  .tpl-thumb.thumb-gradient{ background: linear-gradient(135deg, #7c3aed, #1b1440); }
+  .tpl-name{
+    font-size: 11.5px;
+    font-weight: 600;
+    text-align: center;
+    color: var(--ink);
+  }
+
+  /* accent swatches */
+  .accent-row{ display:flex; gap: 10px; flex-wrap: wrap; }
+  .accent-dot{
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid transparent;
+    position: relative;
+  }
+  .accent-dot.active::after{
+    content:"";
+    position:absolute; inset: -4px;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+  }
+
+  /* ---------- preview panel ---------- */
+  .preview-panel{
+    position: sticky;
+    top: 20px;
+  }
+
+  .mat{
+    background:
+      radial-gradient(#c9d3e3 1px, transparent 1px);
+    background-size: 16px 16px;
+    background-color: #dde4f0;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 40px 24px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position: relative;
+    min-height: 320px;
+  }
+  .reg-mark{
+    position:absolute;
+    width: 18px; height: 18px;
+    opacity: 0.55;
+  }
+  .reg-mark::before, .reg-mark::after{
+    content:"";
+    position:absolute;
+    background: #6b7688;
+  }
+  .reg-mark::before{ width:100%; height:1px; top:50%; left:0; }
+  .reg-mark::after{ height:100%; width:1px; left:50%; top:0; }
+  .reg-mark.tl{ top:12px; left:12px; }
+  .reg-mark.tr{ top:12px; right:12px; }
+  .reg-mark.bl{ bottom:12px; left:12px; }
+  .reg-mark.br{ bottom:12px; right:12px; }
+
+  /* ---------- the card itself ---------- */
+  .card{
+    width: 380px;
+    max-width: 100%;
+    aspect-ratio: 1.75 / 1;
+    border-radius: 14px;
+    padding: 22px 24px;
+    display:flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 18px 40px rgba(20,25,40,0.18);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card-top{ display:flex; align-items:center; gap: 14px; }
+  .card-photo{
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    flex-shrink:0;
+    overflow:hidden;
+    display:flex; align-items:center; justify-content:center;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    background: var(--accent, #2f5fff);
+    color: #fff;
+  }
+  .card-photo img{ width:100%; height:100%; object-fit:cover; }
+
+  .card-id{ min-width:0; }
+  .card-name{
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow:hidden;
+    text-overflow: ellipsis;
+  }
+  .card-title{
+    font-size: 12.5px;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow:hidden;
+    text-overflow: ellipsis;
+  }
+  .card-company{
+    font-size: 12px;
+    margin-top: 1px;
+    white-space: nowrap;
+    overflow:hidden;
+    text-overflow: ellipsis;
+    opacity: 0.75;
+  }
+
+  .card-tagline{
+    font-size: 12px;
+    line-height: 1.4;
+    margin-top: 10px;
+  }
+
+  .card-divider{
+    height: 1px;
+    margin: 10px 0;
+    background: currentColor;
+    opacity: 0.15;
+  }
+
+  .card-contacts{
+    display:flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+  }
+  .contact-pill{
+    display:flex;
+    align-items:center;
+    gap: 5px;
+    font-size: 10.5px;
+    font-family: 'JetBrains Mono', monospace;
+    max-width: 160px;
+    white-space: nowrap;
+    overflow:hidden;
+    text-overflow: ellipsis;
+  }
+  .contact-pill svg{ width: 12px; height: 12px; flex-shrink:0; }
+
+  /* ---- template: minimal ---- */
+  .tpl-minimal{
+    background: #ffffff;
+    color: #171d2b;
+    border: 1px solid #e3e8f0;
+  }
+  .tpl-minimal .card-photo{ border-radius: 10px; }
+  .tpl-minimal::after{
+    content:"";
+    position:absolute; left:0; right:0; bottom:0; height:5px;
+    background: var(--accent, #2f5fff);
+  }
+  .tpl-minimal .card-title{ color: var(--accent, #2f5fff); font-weight:600; }
+  .tpl-minimal .card-company{ color: #6b7688; }
+
+  /* ---- template: classic ---- */
+  .tpl-classic{
+    background: #f7f2e7;
+    color: #2b2418;
+    border: 1px solid #e3d9c4;
+    align-items: center;
+    text-align: center;
+    font-family: 'Fraunces', serif;
+  }
+  .tpl-classic .card-top{ flex-direction: column; gap: 8px; }
+  .tpl-classic .card-photo{ width: 60px; height: 60px; }
+  .tpl-classic .card-name{ font-style: italic; font-size: 21px; white-space: normal; }
+  .tpl-classic .card-title{ font-family: 'Inter', sans-serif; letter-spacing: 1px; text-transform: uppercase; font-size: 10.5px; color: var(--accent, #7c3aed); }
+  .tpl-classic .card-company{ font-family: 'Inter', sans-serif; }
+  .tpl-classic .card-tagline{ font-style: italic; text-align:center; }
+  .tpl-classic .card-contacts{ justify-content: center; font-family: 'Inter', sans-serif; }
+  .tpl-classic .card-divider{ width: 40px; margin: 10px auto; opacity: 0.4; }
+
+  /* ---- template: bold ---- */
+  .tpl-bold{
+    background: #171d2b;
+    color: #f4f6fb;
+    font-family: 'Space Grotesk', sans-serif;
+  }
+  .tpl-bold .card-photo{
+    box-shadow: 0 0 0 3px var(--accent, #2f5fff);
+    background: #232b3f;
+  }
+  .tpl-bold .card-name{ text-transform: uppercase; letter-spacing: 0.5px; }
+  .tpl-bold .card-title{ color: var(--accent, #2f5fff); font-weight: 600; }
+  .tpl-bold .card-company{ color: #b7bfd6; }
+  .tpl-bold .card-tagline{ color: #b7bfd6; }
+  .tpl-bold::before{
+    content:"";
+    position:absolute; top:0; right:0;
+    width: 90px; height: 90px;
+    background: var(--accent, #2f5fff);
+    opacity: 0.18;
+    border-radius: 0 0 0 100%;
+  }
+
+  /* ---- template: gradient ---- */
+  .tpl-gradient{
+    background: linear-gradient(135deg, var(--accent, #7c3aed), #1b1440);
+    color: #ffffff;
+    border-radius: 20px;
+    font-family: 'Space Grotesk', sans-serif;
+  }
+  .tpl-gradient .card-photo{
+    box-shadow: 0 0 0 2px rgba(255,255,255,0.7);
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(2px);
+  }
+  .tpl-gradient .card-title{ color: #ffffff; opacity: 0.9; font-weight: 600; }
+  .tpl-gradient .card-company{ color: #ffffff; opacity: 0.75; }
+  .tpl-gradient .card-tagline{ opacity: 0.85; }
+  .tpl-gradient .card-divider{ opacity: 0.3; }
+
+  /* ---------- action buttons ---------- */
+  .actions{
+    display:flex;
+    gap: 10px;
+    justify-content:center;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+  .action-btn{
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 13.5px;
+    padding: 12px 20px;
+    border-radius: 10px;
+    cursor: pointer;
+    border: none;
+    display:flex;
+    align-items:center;
+    gap: 8px;
+    transition: filter 0.15s ease, transform 0.15s ease;
+  }
+  .action-btn:hover{ filter: brightness(1.08); transform: translateY(-1px); }
+  .action-btn:focus-visible{ outline: 2px solid var(--ink); outline-offset: 2px; }
+  .action-btn.primary{ background: var(--app-accent); color: #fff; }
+  .action-btn.secondary{ background: var(--ink); color: #fff; }
+  .action-btn.working{ opacity: 0.6; pointer-events: none; }
+
+  .hint-text{
+    text-align:center;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 12px;
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="app-header">
+    <div>
+      <h1 class="brand">Card<span>Plate</span></h1>
+      <p class="brand-sub">Design a digital business card and export it print-ready.</p>
+    </div>
+    <div class="spec-tag">FORMAT · 3.5in × 2in</div>
+  </header>
+
+  <div class="studio">
+    <!-- ---------- FORM PANEL ---------- -->
+    <section class="panel">
+      <h2 class="section-label">Profile</h2>
+
+      <div class="field-row single">
+        <div class="field">
+          <label for="fName">Full name</label>
+          <input id="fName" type="text" placeholder="Jane Doe" maxlength="40">
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="fTitle">Job title</label>
+          <input id="fTitle" type="text" placeholder="Product Designer" maxlength="40">
+        </div>
+        <div class="field">
+          <label for="fCompany">Company</label>
+          <input id="fCompany" type="text" placeholder="Studio Nine" maxlength="40">
+        </div>
+      </div>
+
+      <div class="field-row single">
+        <div class="field">
+          <label for="fTagline">Tagline (optional)</label>
+          <input id="fTagline" type="text" placeholder="Turning ideas into interfaces" maxlength="70">
+        </div>
+      </div>
+
+      <div class="field-row single">
+        <div class="field">
+          <label>Profile image</label>
+          <div class="photo-uploader">
+            <div class="photo-preview" id="photoPreview">JD</div>
+            <div class="photo-btns">
+              <button type="button" class="upload-btn" id="uploadBtnLabel">Upload photo</button>
+              <button type="button" class="remove-btn" id="removePhotoBtn">Remove</button>
+              <input type="file" id="photoInput" accept="image/*">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h2 class="section-label">Contact &amp; social links</h2>
+
+      <div class="field-row">
+        <div class="field with-icon">
+          <label for="fEmail">Email</label>
+          <span class="icon-prefix">✉</span>
+          <input id="fEmail" type="email" placeholder="jane@studio.com">
+        </div>
+        <div class="field with-icon">
+          <label for="fPhone">Phone</label>
+          <span class="icon-prefix">☎</span>
+          <input id="fPhone" type="tel" placeholder="+1 555 010 2020">
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field with-icon">
+          <label for="fWebsite">Website</label>
+          <span class="icon-prefix">🌐</span>
+          <input id="fWebsite" type="text" placeholder="janedoe.com">
+        </div>
+        <div class="field with-icon">
+          <label for="fLinkedin">LinkedIn</label>
+          <span class="icon-prefix">in</span>
+          <input id="fLinkedin" type="text" placeholder="linkedin.com/in/janedoe">
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field with-icon">
+          <label for="fTwitter">X / Twitter</label>
+          <span class="icon-prefix">𝕏</span>
+          <input id="fTwitter" type="text" placeholder="@janedoe">
+        </div>
+        <div class="field with-icon">
+          <label for="fGithub">GitHub</label>
+          <span class="icon-prefix">gh</span>
+          <input id="fGithub" type="text" placeholder="github.com/janedoe">
+        </div>
+      </div>
+
+      <div class="field-row single">
+        <div class="field with-icon">
+          <label for="fInstagram">Instagram</label>
+          <span class="icon-prefix">◎</span>
+          <input id="fInstagram" type="text" placeholder="@janedoe">
+        </div>
+      </div>
+
+      <h2 class="section-label">Template</h2>
+      <div class="template-grid" id="templateGrid">
+        <div class="tpl-swatch active" data-tpl="minimal">
+          <div class="tpl-thumb thumb-minimal"></div>
+          <div class="tpl-name">Minimal</div>
+        </div>
+        <div class="tpl-swatch" data-tpl="classic">
+          <div class="tpl-thumb thumb-classic"></div>
+          <div class="tpl-name">Classic</div>
+        </div>
+        <div class="tpl-swatch" data-tpl="bold">
+          <div class="tpl-thumb thumb-bold"></div>
+          <div class="tpl-name">Bold</div>
+        </div>
+        <div class="tpl-swatch" data-tpl="gradient">
+          <div class="tpl-thumb thumb-gradient"></div>
+          <div class="tpl-name">Gradient</div>
+        </div>
+      </div>
+
+      <h2 class="section-label">Accent color</h2>
+      <div class="accent-row" id="accentRow"></div>
+    </section>
+
+    <!-- ---------- PREVIEW PANEL ---------- -->
+    <section class="preview-panel">
+      <div class="mat">
+        <span class="reg-mark tl"></span>
+        <span class="reg-mark tr"></span>
+        <span class="reg-mark bl"></span>
+        <span class="reg-mark br"></span>
+
+        <div class="card tpl-minimal" id="cardEl" style="--accent:#2f5fff">
+          <div class="card-top">
+            <div class="card-photo" id="cardPhoto">JD</div>
+            <div class="card-id">
+              <div class="card-name" id="cardName">Jane Doe</div>
+              <div class="card-title" id="cardTitle">Product Designer</div>
+              <div class="card-company" id="cardCompany">Studio Nine</div>
+            </div>
+          </div>
+          <div class="card-tagline" id="cardTagline">Turning ideas into interfaces</div>
+          <div class="card-divider"></div>
+          <div class="card-contacts" id="cardContacts"></div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="action-btn primary" id="downloadPngBtn">⬇ Download PNG</button>
+        <button class="action-btn secondary" id="downloadPdfBtn">⬇ Download PDF</button>
+      </div>
+      <p class="hint-text">The preview above is exactly what gets exported — sized for standard 3.5" × 2" print.</p>
+    </section>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+(function(){
+  const ACCENTS = ['#2f5fff', '#7c3aed', '#059669', '#f5674e', '#f2a71b', '#ec4899', '#475569'];
+
+  const ICONS = {
+    email: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 6l10 7L22 6"/></svg>',
+    phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .3 2 .6 2.9a2 2 0 0 1-.5 2.1L8 10a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.9.5 2.9.6a2 2 0 0 1 1.7 2z"/></svg>',
+    website: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20z"/></svg>',
+    linkedin: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.65 4.78 6.1V21h-4v-5.6c0-1.34-.02-3.06-1.87-3.06-1.87 0-2.16 1.46-2.16 2.96V21H9z"/></svg>',
+    twitter: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 3H21l-6.4 7.3L22.5 21h-6.9l-5.4-6.6L3.9 21H1.8l6.8-7.8L1.5 3h7l4.9 6z"/></svg>',
+    github: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.5c.5.1.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.56-1.11-4.56-4.93 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.9-1.3 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.83-2.34 4.68-4.57 4.92.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>',
+    instagram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1"/></svg>'
+  };
+
+  const state = {
+    name: '', title: '', company: '', tagline: '',
+    email: '', phone: '', website: '', linkedin: '', twitter: '', github: '', instagram: '',
+    photo: null,
+    template: 'minimal',
+    accent: ACCENTS[0]
+  };
+
+  const el = (id) => document.getElementById(id);
+  const fields = ['name','title','company','tagline','email','phone','website','linkedin','twitter','github','instagram'];
+  const inputIds = { name:'fName', title:'fTitle', company:'fCompany', tagline:'fTagline', email:'fEmail', phone:'fPhone', website:'fWebsite', linkedin:'fLinkedin', twitter:'fTwitter', github:'fGithub', instagram:'fInstagram' };
+
+  function initials(name){
+    const parts = name.trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return '?';
+    if (parts.length === 1) return parts[0].slice(0,2).toUpperCase();
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
+
+  function renderAccentRow(){
+    el('accentRow').innerHTML = ACCENTS.map(c => `
+      <button type="button" class="accent-dot${c === state.accent ? ' active' : ''}" style="background:${c}" data-accent="${c}" aria-label="Accent ${c}"></button>
+    `).join('');
+  }
+
+  function renderCard(){
+    const card = el('cardEl');
+    card.className = 'card tpl-' + state.template;
+    card.style.setProperty('--accent', state.accent);
+
+    el('cardName').textContent = state.name.trim() || 'Jane Doe';
+    el('cardTitle').textContent = state.title.trim() || 'Your Role';
+    el('cardCompany').textContent = state.company.trim() || 'Company / Studio';
+
+    const taglineEl = el('cardTagline');
+    if (state.tagline.trim()){
+      taglineEl.textContent = state.tagline.trim();
+      taglineEl.style.display = '';
+    } else {
+      taglineEl.textContent = 'A short line about what you do';
+      taglineEl.style.display = '';
+    }
+
+    const photoEl = el('cardPhoto');
+    if (state.photo){
+      photoEl.innerHTML = `<img src="${state.photo}" alt="Profile photo">`;
+    } else {
+      photoEl.innerHTML = initials(state.name || 'Jane Doe');
+    }
+
+    const contactDefs = [
+      { key: 'email', icon: ICONS.email, value: state.email },
+      { key: 'phone', icon: ICONS.phone, value: state.phone },
+      { key: 'website', icon: ICONS.website, value: state.website },
+      { key: 'linkedin', icon: ICONS.linkedin, value: state.linkedin },
+      { key: 'twitter', icon: ICONS.twitter, value: state.twitter },
+      { key: 'github', icon: ICONS.github, value: state.github },
+      { key: 'instagram', icon: ICONS.instagram, value: state.instagram },
+    ].filter(c => c.value && c.value.trim());
+
+    const contactsEl = el('cardContacts');
+    if (contactDefs.length === 0){
+      contactsEl.innerHTML = '<span class="contact-pill" style="opacity:.55">Add contact links to see them here</span>';
+    } else {
+      contactsEl.innerHTML = contactDefs.map(c => `
+        <span class="contact-pill">${c.icon}${escapeHtml(c.value.trim())}</span>
+      `).join('');
+    }
+  }
+
+  function escapeHtml(s){
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function bindInputs(){
+    fields.forEach(f => {
+      const input = el(inputIds[f]);
+      input.addEventListener('input', () => {
+        state[f] = input.value;
+        renderCard();
+      });
+    });
+  }
+
+  function bindPhoto(){
+    const fileInput = el('photoInput');
+    el('uploadBtnLabel').addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (file.size > 4 * 1024 * 1024){
+        alert('Please choose an image smaller than 4MB.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        state.photo = ev.target.result;
+        el('photoPreview').innerHTML = `<img src="${state.photo}" alt="Profile photo">`;
+        renderCard();
+      };
+      reader.readAsDataURL(file);
+    });
+    el('removePhotoBtn').addEventListener('click', () => {
+      state.photo = null;
+      fileInput.value = '';
+      el('photoPreview').textContent = initials(state.name || 'Jane Doe');
+      renderCard();
+    });
+  }
+
+  function bindTemplates(){
+    el('templateGrid').addEventListener('click', (e) => {
+      const swatch = e.target.closest('.tpl-swatch');
+      if (!swatch) return;
+      state.template = swatch.dataset.tpl;
+      document.querySelectorAll('.tpl-swatch').forEach(s => s.classList.toggle('active', s === swatch));
+      renderCard();
+    });
+  }
+
+  function bindAccents(){
+    el('accentRow').addEventListener('click', (e) => {
+      const dot = e.target.closest('.accent-dot');
+      if (!dot) return;
+      state.accent = dot.dataset.accent;
+      renderAccentRow();
+      renderCard();
+    });
+  }
+
+  function setButtonWorking(btn, working, label){
+    btn.classList.toggle('working', working);
+    if (working) btn.dataset.origLabel = btn.textContent;
+    btn.textContent = working ? label : (btn.dataset.origLabel || btn.textContent);
+  }
+
+  function captureCard(){
+    const card = el('cardEl');
+    return html2canvas(card, { scale: 3, backgroundColor: null, useCORS: true });
+  }
+
+  function bindDownloads(){
+    el('downloadPngBtn').addEventListener('click', async () => {
+      const btn = el('downloadPngBtn');
+      setButtonWorking(btn, true, 'Rendering…');
+      try {
+        const canvas = await captureCard();
+        canvas.toBlob((blob) => {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = (state.name.trim().replace(/\s+/g,'-').toLowerCase() || 'business-card') + '.png';
+          a.click();
+          URL.revokeObjectURL(url);
+          setButtonWorking(btn, false);
+        }, 'image/png');
+      } catch (err){
+        console.error(err);
+        alert('Something went wrong generating the PNG. Please try again.');
+        setButtonWorking(btn, false);
+      }
+    });
+
+    el('downloadPdfBtn').addEventListener('click', async () => {
+      const btn = el('downloadPdfBtn');
+      setButtonWorking(btn, true, 'Rendering…');
+      try {
+        const canvas = await captureCard();
+        const imgData = canvas.toDataURL('image/png');
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: 'landscape', unit: 'in', format: [3.5, 2] });
+        pdf.addImage(imgData, 'PNG', 0, 0, 3.5, 2);
+        pdf.save((state.name.trim().replace(/\s+/g,'-').toLowerCase() || 'business-card') + '.pdf');
+        setButtonWorking(btn, false);
+      } catch (err){
+        console.error(err);
+        alert('Something went wrong generating the PDF. Please try again.');
+        setButtonWorking(btn, false);
+      }
+    });
+  }
+
+  // ---------- init ----------
+  renderAccentRow();
+  bindInputs();
+  bindPhoto();
+  bindTemplates();
+  bindAccents();
+  bindDownloads();
+  renderCard();
+})();
+</script>
+
+</body>
+</html>
